@@ -24,7 +24,7 @@ TIMEOUT = 30
 READ_TIMEOUT = 300
 
 #: What crawlfast reads from a website's saved pages, and the most websites per call
-PAGE_READS = ("emails", "phones", "logos", "cms", "text")
+PAGE_READS = ("emails", "phones", "logos", "cms", "text", "metadata")
 MOST_WEBSITES_PER_READ = 50
 MOST_URLS_PER_LOOKUP = 2000
 
@@ -85,8 +85,9 @@ class CrawlfastService:
         MOST_WEBSITES_PER_READ. -> {website id: crawlfast's answer, or {"error": …}}. Examples of one answer:
         emails {"emails": [...], "pages_read": 12}; phones {"phones": [...]}; logos {"logos": [{"url", "score"}]};
         cms {"cms": "wordpress", "probability": 1.0}; text {"pages": [{"url", "title", "text", "words", "page_number",
-        "page_id", "is_homepage"}], "pages_read": 12, "pages_stored": 12}. ``homepage_only``: only each homepage (phones,
-        text). ``one_language`` (text): one address per page, English when there is one; the answer then also has
+        "page_id", "is_homepage"}], "pages_read": 12, "pages_stored": 12}; metadata {"pages": [{"url", "title",
+        "description", "h1", "canonical", "structured_types", …}]}. ``homepage_only``: only each homepage (phones,
+        text, metadata). ``one_language`` (text, metadata): one address per page, English when there is one; the answer then also has
         "locales" and "locale_kept"."""
         if what not in PAGE_READS:
             raise CrawlfastServiceError(f"what is one of {', '.join(PAGE_READS)}")

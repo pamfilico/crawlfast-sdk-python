@@ -4,6 +4,11 @@ Versions are git tags (`vX.Y.Z`); install one with
 `poetry add "git+https://github.com/pamfilico/crawlfast-sdk-python.git#vX.Y.Z"`. The version is also in
 `pyproject.toml` and `crawlfast_sdk.__version__`: change all three together.
 
+## v0.5.0
+
+- `read_pages("metadata", …)`: what each saved page tells search engines: title, description, headings, canonical link,
+  languages, structured data, the questions its FAQ answers. `homepage_only` and `one_language` work as for text.
+
 ## v0.4.0
 
 - `queue_sitemap_read(url=… | website_id=…)` and `sitemap_read(read_id)`: a website's sitemap and the languages it is in,
