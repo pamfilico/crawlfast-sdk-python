@@ -54,8 +54,10 @@ Keep both in your settings, never in code.
 | `logos` | `{"logos": [{"url": "…", "score": …}]}` |
 | `cms` | `{"cms": "wordpress", "probability": 1.0}` |
 | `text` | `{"pages": [{"url", "title", "text", "words", "is_homepage", …}], "pages_read": 12, "pages_stored": 12}` |
+| `metadata` | `{"pages": [{"url", "title", "description", "h1", "structured_types", …}]}` |
+| `socials` | `{"profiles": [{"platform": "linkedin", "url", "handle", "kind", "on_pages"}], "pages_with_profile": 12}` |
 
-`homepage_only=True` (phones, text) reads only each homepage. `one_language=True` (text) gives one address per page, the
+`homepage_only=True` (phones, text, metadata, socials) reads only each homepage. `one_language=True` (text, metadata) gives one address per page, the
 English one when there is one, and adds `locales` and `locale_kept`.
 
 A sitemap's `result`: `{"url", "found", "count": 723, "kept_count": 120, "locales": ["de", "en"], "locale_count": 2,

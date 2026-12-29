@@ -4,6 +4,11 @@ Versions are git tags (`vX.Y.Z`); install one with
 `poetry add "git+https://github.com/pamfilico/crawlfast-sdk-python.git#vX.Y.Z"`. The version is also in
 `pyproject.toml` and `crawlfast_sdk.__version__`: change all three together.
 
+## v0.6.0
+
+- `read_pages("socials", …)`: the social accounts a website links to (Facebook, Instagram, LinkedIn, YouTube, TikTok, X), with
+  on how many pages. Share buttons, plugins and posts are left out.
+
 ## v0.5.0
 
 - `read_pages("metadata", …)`: what each saved page tells search engines: title, description, headings, canonical link,
