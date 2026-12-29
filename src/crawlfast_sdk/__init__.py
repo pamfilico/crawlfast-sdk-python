@@ -2,4 +2,4 @@
 from crawlfast_sdk.client import PAGE_READS, CrawlfastService, CrawlfastServiceError
 
 __all__ = ["PAGE_READS", "CrawlfastService", "CrawlfastServiceError"]
-__version__ = "0.2.0"
+__version__ = "0.4.0"

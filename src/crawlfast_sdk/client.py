@@ -3,7 +3,10 @@
     crawlfast = CrawlfastService(api_url="https://<your crawlfast>", api_key="cfk_…")
     crawlfast.look_up_websites(urls)            what crawlfast has of each address: {url: {"website_id", "pages_done", …}}
     crawlfast.website_status(url)               one address, with its homepage and crawl goals, or None
-    crawlfast.read_pages(what, website_ids)     what is on each website's saved pages: emails, phones, logos or cms
+    crawlfast.read_pages(what, website_ids)     what is on each website's saved pages: emails, phones, logos, cms, text
+    crawlfast.queue_sitemap_read(url=…)         a machine reads the website's sitemap and languages: {"id", "status"}
+    crawlfast.sitemap_read(read_id)             that read, with what it found once "status" is "succeeded"
+    crawlfast.website_sitemap(website_id)       the sitemap and languages crawlfast keeps of a website, or None
     crawlfast.pulse()                           is the crawling moving: tasks that wait or run, nodes online
 
 ``api_key``: a connector key (X-API-Key), for the websites of that key's account. ``operator_secret``: sent with page
@@ -21,7 +24,7 @@ TIMEOUT = 30
 READ_TIMEOUT = 300
 
 #: What crawlfast reads from a website's saved pages, and the most websites per call
-PAGE_READS = ("emails", "phones", "logos", "cms")
+PAGE_READS = ("emails", "phones", "logos", "cms", "text")
 MOST_WEBSITES_PER_READ = 50
 MOST_URLS_PER_LOOKUP = 2000
 
@@ -77,11 +80,14 @@ class CrawlfastService:
         found = self._ask("GET", "/connector/websites/status", self._connector_headers(), params={"website": url})
         return (found or {}).get("found")
 
-    def read_pages(self, what: str, website_ids: list[str]) -> dict:
+    def read_pages(self, what: str, website_ids: list[str], homepage_only: bool = False, one_language: bool = False) -> dict:
         """What is on each website's saved pages, read by crawlfast's tool for ``what`` (one of PAGE_READS), up to
         MOST_WEBSITES_PER_READ. -> {website id: crawlfast's answer, or {"error": …}}. Examples of one answer:
         emails {"emails": [...], "pages_read": 12}; phones {"phones": [...]}; logos {"logos": [{"url", "score"}]};
-        cms {"cms": "wordpress", "probability": 1.0}."""
+        cms {"cms": "wordpress", "probability": 1.0}; text {"pages": [{"url", "title", "text", "words", "page_number",
+        "page_id", "is_homepage"}], "pages_read": 12, "pages_stored": 12}. ``homepage_only``: only each homepage (phones,
+        text). ``one_language`` (text): one address per page, English when there is one; the answer then also has
+        "locales" and "locale_kept"."""
         if what not in PAGE_READS:
             raise CrawlfastServiceError(f"what is one of {', '.join(PAGE_READS)}")
         if len(website_ids) > MOST_WEBSITES_PER_READ:
@@ -89,8 +95,39 @@ class CrawlfastService:
         if not website_ids:
             return {}
         answer = self._ask("POST", f"/parse/{what}/batch", self._read_headers(), timeout=READ_TIMEOUT,
-                           json={"website_ids": [str(website_id) for website_id in website_ids]})
+                           json={"website_ids": [str(website_id) for website_id in website_ids],
+                                 **({"homepage_only": True} if homepage_only else {}),
+                                 **({"one_language": True} if one_language else {})})
         return (answer or {}).get("websites") or {}
+
+    def queue_sitemap_read(self, url: str | None = None, website_id: str | None = None, address: str | None = None,
+                           external_ref: str | None = None) -> dict:
+        """Ask for a website's sitemap and languages: one of crawlfast's machines reads robots.txt, the sitemaps and the
+        homepage; nothing is crawled or saved as a page. ``address`` "residential": only a home machine reads it.
+        Example: queue_sitemap_read(url="https://example.test") -> {"id": "…", "status": "pending", "website_id": None}"""
+        if not url and not website_id:
+            raise CrawlfastServiceError("a url or a website_id is needed")
+        given = {"url": url, "website_id": website_id, "address": address, "external_ref": external_ref}
+        queued = self._ask("POST", "/connector/sitemap-reads", self._connector_headers(),
+                           json={name: value for name, value in given.items() if value})
+        if queued is None:
+            raise CrawlfastServiceError("crawlfast has no such website, or cannot read sitemaps yet")
+        return queued
+
+    def sitemap_read(self, read_id: str, addresses: int | None = None) -> dict | None:
+        """A queued read as it is now, or None (never queued). "status": pending, claimed, running, succeeded, failed.
+        Its "result": {"url", "found", "count", "kept_count", "locales": ["de", "en"], "locale_count", "locale_kept": "en",
+        "files", "problem", "cut_short", "addresses": [{"url", "lastmod", "locale", "kept"}]}. ``addresses``: how many to
+        list (2000 when left out, at most 20,000), the kept ones first."""
+        return self._ask("GET", f"/connector/sitemap-reads/{read_id}", self._connector_headers(),
+                         params={"addresses": addresses} if addresses is not None else None)
+
+    def website_sitemap(self, website_id: str, addresses: int | None = None, only_kept: bool = False) -> dict | None:
+        """What crawlfast keeps of a website's sitemap and languages, or None when it never read them: the fields of
+        ``sitemap_read``'s result and "read_at". ``addresses=0``: the numbers only."""
+        params = {**({"addresses": addresses} if addresses is not None else {}), **({"kept": 1} if only_kept else {})}
+        return self._ask("GET", f"/connector/websites/id/{website_id}/sitemap", self._connector_headers(),
+                         params=params or None)
 
     def pulse(self) -> dict:
         """Is the crawling moving? {"tasks": {"pending", "running", "oldest_pending_age_s", …}, "nodes": {"total",
