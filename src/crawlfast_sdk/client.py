@@ -4,6 +4,7 @@
     crawlfast.look_up_websites(urls)            what crawlfast has of each address: {url: {"website_id", "pages_done", …}}
     crawlfast.website_status(url)               one address, with its homepage and crawl goals, or None
     crawlfast.read_pages(what, website_ids)     what is on each website's saved pages: emails, phones, logos or cms
+    crawlfast.pulse()                           is the crawling moving: tasks that wait or run, nodes online
 
 ``api_key``: a connector key (X-API-Key), for the websites of that key's account. ``operator_secret``: sent with page
 reads when given (X-Crawlfast-Internal-Secret). Reading pages crawls nothing and uses no AI.
@@ -90,3 +91,8 @@ class CrawlfastService:
         answer = self._ask("POST", f"/parse/{what}/batch", self._read_headers(), timeout=READ_TIMEOUT,
                            json={"website_ids": [str(website_id) for website_id in website_ids]})
         return (answer or {}).get("websites") or {}
+
+    def pulse(self) -> dict:
+        """Is the crawling moving? {"tasks": {"pending", "running", "oldest_pending_age_s", …}, "nodes": {"total",
+        "online", "list": [{"name", "online", "last_seen_age_s", …}]}, "checked_at"}."""
+        return self._ask("GET", "/connector/fleet/health", self._connector_headers()) or {}

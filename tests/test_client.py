@@ -52,3 +52,9 @@ def test_read_pages_refuses_an_unknown_what(sent):
     with pytest.raises(CrawlfastServiceError):
         CrawlfastService("https://crawlfast.example.test").read_pages("menus", ["w-1"])
     assert sent == []
+
+
+def test_pulse_asks_for_the_fleets_health_with_the_connector_key(sent):
+    CrawlfastService("https://crawlfast.example.test", api_key="cfk_test").pulse()
+    assert (sent[0]["method"], sent[0]["url"]) == ("GET", "https://crawlfast.example.test/api/v1/connector/fleet/health")
+    assert sent[0]["headers"] == {"X-API-Key": "cfk_test"}

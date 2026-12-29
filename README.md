@@ -40,6 +40,7 @@ Keep both in your settings, never in code.
 | `look_up_websites(urls)` | `{url: {"website_id", "pages_done", …}}`; an address crawlfast does not have is left out | 2000 addresses |
 | `website_status(url)` | one address with its homepage and crawl goals, or `None` | 1 |
 | `read_pages(what, website_ids)` | `{website id: answer, or {"error": …}}` | 50 websites |
+| `pulse()` | is the crawling moving: `{"tasks": {…}, "nodes": {"online": 3, …}}` | |
 
 `read_pages` reads saved pages only: it crawls nothing. `what` is one of `PAGE_READS`:
 
